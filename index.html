@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Oracolo Brutalmente Onesto - Risposte senza filtri">
+    <title>🎯 Oracolo Brutalmente Onesto</title>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --secondary: #0099ff;
+            --accent: #7c3aed;
+            --dark-bg: #0a0a0a;
+            --dark-surface: #1a1a1a;
+            --dark-border: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-primary);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(124, 58, 237, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        main {
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            margin-bottom: 1rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -1px;
+            text-shadow: 
+                0 0 20px rgba(0, 212, 255, 0.6),
+                0 0 40px rgba(0, 212, 255, 0.4),
+                0 4px 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .glass-card {
+            background: rgba(26, 26, 26, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid var(--dark-border);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .instructions {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+
+        .instructions strong {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .topic-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+            animation: fadeIn 1s ease 0.2s backwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .topic-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--dark-border);
+            border-radius: 50px;
+            background: var(--dark-surface);
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .topic-btn:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 6px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        .topic-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: var(--primary);
+            color: var(--dark-bg);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.4);
+        }
+
+        #current-topic {
+            display: inline-block;
+            padding: 0.6rem 1.5rem;
+            background: rgba(0, 212, 255, 0.1);
+            border-radius: 50px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 3rem;
+            color: var(--primary);
+        }
+
+        #answer-container {
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            margin: 3rem 0;
+            background: rgba(26, 26, 26, 0.4);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 2px solid var(--dark-border);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                inset 0 0 60px rgba(0, 212, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        #answer-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        #answer-container:hover::before {
+            opacity: 1;
+        }
+
+        #answer-container:hover {
+            border-color: var(--primary);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.7),
+                0 0 40px rgba(0, 212, 255, 0.3);
+            transform: scale(1.02);
+        }
+
+        #answer-text {
+            font-size: clamp(1.5rem, 4vw, 3.5rem);
+            font-weight: 900;
+            line-height: 1.4;
+            text-align: center;
+            opacity: 0;
+            transition: all 0.6s ease;
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(135deg, var(--primary), var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% 200%;
+            max-width: 100%;
+            word-wrap: break-word;
+        }
+
+        #answer-text.show {
+            opacity: 1;
+            animation: textReveal 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55), gradientMove 3s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes textReveal {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) rotateY(90deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotateY(0deg);
+            }
+        }
+
+        #answer-text.placeholder {
+            opacity: 0.3;
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            color: var(--text-secondary);
+            background: none;
+            -webkit-background-clip: initial;
+            -webkit-text-fill-color: var(--text-secondary);
+        }
+
+        .shake {
+            animation: shake3d 0.6s cubic-bezier(.36,.07,.19,.97);
+        }
+
+        @keyframes shake3d {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate3d(0, 0, 1, 0deg); }
+            10%, 90% { transform: translate3d(-3px, 0, 0) rotate3d(0, 0, 1, -1deg); }
+            20%, 80% { transform: translate3d(5px, 0, 0) rotate3d(0, 0, 1, 1deg); }
+            30%, 50%, 70% { transform: translate3d(-7px, 0, 0) rotate3d(0, 0, 1, -2deg); }
+            40%, 60% { transform: translate3d(7px, 0, 0) rotate3d(0, 0, 1, 2deg); }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 3rem;
+            animation: fadeIn 1s ease 0.6s backwards;
+        }
+
+        button {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border: 2px solid var(--dark-border);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            background: var(--dark-surface);
+            color: var(--text-primary);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: var(--primary);
+            color: var(--dark-bg);
+            font-size: 1.3rem;
+            padding: 1.2rem 2.5rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        footer {
+            margin-top: 3rem;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 768px) {
+            #answer-container {
+                min-height: 300px;
+                padding: 2rem;
+            }
+            
+            #answer-text {
+                font-size: clamp(1.2rem, 4vw, 2rem);
+            }
+            
+            .topic-selector {
+                gap: 0.6rem;
+            }
+            
+            .topic-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.85rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0,0,0,0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+    </style>
+</head>
+<body>
+    <main id="app-container">
+        <header>
+            <h1>🎯 Oracolo Brutalmente Onesto</h1>
+            <p class="subtitle">Risposte senza filtri per domande che forse è meglio non fare</p>
+        </header>
+
+        <section class="glass-card">
+            <p class="instructions">
+                💭 Pensa alla tua domanda, scegli l'argomento e <strong>preparati alla verità</strong> (o qualcosa che le somiglia)
+            </p>
+        </section>
+
+        <nav class="topic-selector" aria-label="Selezione argomento">
+            <button class="topic-btn active" data-topic="generale">
+                <span>🌟 Generale</span>
+            </button>
+            <button class="topic-btn" data-topic="lavoro">
+                <span>💼 Lavoro</span>
+            </button>
+            <button class="topic-btn" data-topic="amore">
+                <span>❤️ Amore</span>
+            </button>
+            <button class="topic-btn" data-topic="famiglia">
+                <span>👨‍👩‍👧‍👦 Famiglia</span>
+            </button>
+            <button class="topic-btn" data-topic="amici">
+                <span>👥 Amici</span>
+            </button>
+            <button class="topic-btn" data-topic="soldi">
+                <span>💰 Soldi</span>
+            </button>
+            <button class="topic-btn" data-topic="salute">
+                <span>🏥 Salute</span>
+            </button>
+            <button class="topic-btn" data-topic="studio">
+                <span>📚 Studio</span>
+            </button>
+            <button class="topic-btn" data-topic="tech">
+                <span>💻 Tech</span>
+            </button>
+        </nav>
+
+        <div id="current-topic" role="status">
+            Argomento: <strong>Generale</strong>
+        </div>
+
+        <div 
+            id="answer-container" 
+            role="button" 
+            tabindex="0"
+            aria-label="Clicca per consultare l'oracolo"
+            aria-live="polite"
+        >
+            <div id="answer-text" class="placeholder">Clicca qui per ricevere la brutale verità</div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" id="ask-btn" aria-label="Consulta l'oracolo">
+                <span>⚡ Rivelami la Verità</span>
+            </button>
+            <button class="btn-secondary" id="share-btn" disabled aria-label="Condividi risposta">
+                <span>📸 Condividi</span>
+            </button>
+            <button class="btn-secondary" id="reset-btn" aria-label="Nuova consultazione">
+                <span>🔄 Altra Domanda</span>
+            </button>
+        </div>
+
+        <footer>
+            <p>⚡ Brutalmente Onesto dal 2025 | Verità non filtrate ⚡</p>
+        </footer>
+    </main>
+
+    <script>
+        // Risposte ULTRA IRONICHE per ogni argomento
+        const answers = {
+            generale: [
+                "Assolutamente sì! E se vai a vedere, il Papa è pure protestante.",
+                "No. Ma proprio no. Neanche se l'universo si riavviasse da capo.",
+                "Certo! Esattamente come è 'certo' che troverai parcheggio in centro il sabato.",
+                "La risposta è dentro di te. Peccato che anche lì ci sia solo confusione.",
+                "Tecnicamente sì, ma nella pratica... diciamo che hai più chance di vincere alla lotteria senza giocare.",
+                "Non ci contare. Seriamente, sarebbe come aspettarsi che il Wi-Fi pubblico funzioni.",
+                "Fossi in te ci ripenserei. Ma tanto lo farai lo stesso, vero?",
+                "Domanda interessante! Peccato che la risposta sia ovvia persino per un'intelligenza artificiale.",
+                "Dipende. Dalla tua capacità di accettare una delusione colossale.",
+                "Le stelle dicono di sì. Ma le stelle dicono anche un sacco di sciocchezze, quindi...",
+                "Plot twist: la domanda era sbagliata sin dall'inizio.",
+                "Bella questa! Me la segno per la raccolta 'Domande che potevi evitare'.",
+                "La risposta che cerchi è 'Ni'. Sì, esiste, e descrive perfettamente la tua situazione.",
+                "Guarda, persino l'algoritmo che mi ha generato sta ridendo.",
+                "Ok, risponderò con un'altra domanda: ma davvero pensavi ci fosse speranza?"
+            ],
+            lavoro: [
+                "Quella promozione? Arriverà subito dopo che avrai imparato a volare. Senza aereo.",
+                "Il tuo capo ti apprezza tantissimo. Lo dimostra fingendo di non vederti ogni mattina.",
+                "Certo che otterrai l'aumento! Nel 2047, inflazione permettendo.",
+                "Quel progetto avrà successo... nel senso che riuscirai a finirlo senza licenziarti. Forse.",
+                "Le tue prospettive di carriera sono brillanti come lo schermo del tuo PC alle 6 di mattina.",
+                "Sì, il tuo CV è impressionante. Peccato che 'Esperto Netflix' non sia una skill ricercata.",
+                "Quel colloquio andrà benissimo! Se per 'benissimo' intendi 'imparerai cosa NON dire mai più'.",
+                "I tuoi colleghi ti stimano. Per questo ti delegano tutti i compiti che loro odiano.",
+                "L'azienda non può fare a meno di te. Ma ci proverà lo stesso, fidati.",
+                "La riunione delle 9? Un capolavoro di perdita di tempo che poteva essere un'email.",
+                "Smart working significa lavorare in pigiama con la stessa produttività di sempre: zero.",
+                "Il team building aziendale: perché odiare i colleghi in ufficio non basta.",
+                "Quella scadenza è fattibile! Basta non dormire per una settimana e sacrificare la sanità mentale.",
+                "Il caffè della macchinetta è l'unica cosa trasparente in tutta l'azienda.",
+                "PowerPoint: lo strumento per trasformare 2 minuti di concetto in 45 minuti di noia mortale."
+            ],
+            amore: [
+                "Sì, quella persona pensa a te! Come pensi a cosa mangiare: raramente e senza convinzione.",
+                "Friend zone? Amico, sei nella 'acquaintance zone'. Ancora peggio.",
+                "L'amore della tua vita? Spoiler: è il tuo gatto. Almeno lui torna sempre.",
+                "Quella cena romantica andrà alla grande! Se per 'grande' intendi 'imbarazzo monumentale'.",
+                "I sentimenti sono ricambiati! Nel senso che anche dall'altra parte c'è confusione totale.",
+                "La chimica tra voi è pazzesca. Come il bicarbonato con l'aceto: fumo e poi niente.",
+                "Anime gemelle? Sì, siete entrambi disastri ambulanti. Match perfetto!",
+                "Quel messaggio che aspetti? Arriverà. In read alle 3 di notte seguito da zero risposte.",
+                "L'ex deve rimanere ex. Ma lo sai già, vero? Eppure eccoti qui.",
+                "Gli appuntamenti al buio sono un'avventura! Come la roulette russa, ma con più cringe.",
+                "Tinder è perfetto! Se cerchi conversazioni morte dopo 'Ciao come va'.",
+                "L'amore vero esiste. Da qualche parte. Probabilmente in un'altra galassia.",
+                "Red flag ovunque! Ma le ignorerai tutte perché 'questa volta è diverso' (spoiler: no).",
+                "Il ghosting è un'arte. E tu stai per diventare una tela bianca.",
+                "Situationship: l'invenzione per chi ha paura di dire 'non mi interessi abbastanza'."
+            ],
+            famiglia: [
+                "Il pranzo domenicale sarà perfetto! Se sopravvivi all'interrogatorio sullo stato sentimentale.",
+                "Tua madre ha ragione. E te lo farà pesare per i prossimi 15 anni minimo.",
+                "La zia farà domande scomode. È nel contratto familiare, articolo 3 comma 2.",
+                "Zero litigate in vista! Ah no aspetta, ho letto male. Zero possibilità di evitarle.",
+                "Il gruppo WhatsApp di famiglia è una zona di guerra. Metti mute e salva te stesso.",
+                "I cuginetti ti adorano. Per questo ti usano come bancomat vivente.",
+                "Riunione di famiglia = confronto passivo-aggressivo mascherato da 'interesse sincero'.",
+                "La nonna cucinerà per te! 47 portate che dovrai mangiare tutte sotto minaccia.",
+                "Quel parente tossico non verrà! Scherzo, arriverà in anticipo e se ne andrà per ultimo.",
+                "Le feste comandate sono il momento perfetto per ricordarti perché vivi lontano.",
+                "Il WiFi a casa dei nonni è veloce come la burocrazia italiana. Quindi inesistente.",
+                "Le dinamiche familiari sono complesse. Un eufemismo per dire 'è tutto un delirio'.",
+                "I paragoni con il cugino perfetto inizieranno con l'antipasto e finiranno col caffè.",
+                "Natale in famiglia: perché una cena normale non basta, ci vuole il dramma in 5 atti.",
+                "La risposta a 'quando ti sposi?' è: 'quando smetterete di chiedermelo'."
+            ],
+            amici: [
+                "BFF confermato! Fino alla prossima discussione su chi doveva pagare il conto.",
+                "Serata epica! Che si traduce in: 'forse ci vediamo se non annullano all'ultimo'.",
+                "Il gruppo WhatsApp esploderà di risate... o di drammi. Più la seconda.",
+                "Quella persona è un vero amico! Infatti sparisce quando hai bisogno.",
+                "Organizzare tre adulti è più difficile che radunare gatti. E meno divertente.",
+                "Sì, verranno! Confermeranno 5 minuti prima con un 'scusa, imprevisto'.",
+                "Weekend memorabile! Come l'ultima volta che hai provato a programmare qualcosa.",
+                "Nuove amicizie all'orizzonte! Che dureranno esattamente fino alla fine dell'evento.",
+                "Il segreto è al sicuro. Tanto al sicuro che lo sanno già in 15.",
+                "Viaggio di gruppo: l'esperienza che testa l'amicizia. Molte non superano il test.",
+                "Amici dopo i 30? Serve un'agenda condivisa, 3 mesi di preavviso e un miracolo.",
+                "Era meglio al liceo quando bastava un 'ci vediamo dopo' e succedeva davvero.",
+                "Adulti significa: amici che non vedi da anni ma segui religiosamente su Instagram.",
+                "Le promesse di 'ci sentiamo presto' sono le bugie più comuni del secolo.",
+                "Risate a crepapelle! O imbarazzo cosmico. Dipende da quanti Spritz."
+            ],
+            soldi: [
+                "Jackpot in arrivo! Detto da chi ti sta facendo sprecare tempo invece di lavorare.",
+                "Lo stipendio basta tranquillamente. Per circa 3 giorni dopo l'accredito.",
+                "Quell'acquisto? Non te ne pentirai! Fino all'estratto conto del mese prossimo.",
+                "Il budget è sotto controllo. Nel senso che hai smesso di controllarlo.",
+                "Investimenti? Certo, se consideri 'investimento' l'abbonamento Netflix inutilizzato.",
+                "La carta di credito gioisce! Di poterti dissanguare con gli interessi.",
+                "Quel rimborso arriverà. Nel 2035. Forse.",
+                "Le crypto sono il futuro! Il problema è capire se prospero o apocalittico.",
+                "Fine mese: quel momento magico in cui capisci che 'risparmiare' era un sogno.",
+                "Shopping online: il modo più veloce per trasformare la noia in debiti.",
+                "Il salvadanaio è pieno! Di sensi di colpa per non aver risparmiato.",
+                "Ricco? Sì, di progetti mai finiti e buone intenzioni.",
+                "Amazon con il carrello salvato: un museo dei sogni infranti.",
+                "Champagne con budget da birra: la storia della tua vita finanziaria.",
+                "Le tasse: l'unica certezza, con la morte e il WiFi che cade durante le riunioni."
+            ],
+            salute: [
+                "Forma smagliante! Se per 'smagliante' intendiamo 'sali le scale senza ansimare'.",
+                "La dieta sta funzionando! Perché l'hai abbandonata il terzo giorno.",
+                "Palestra? Progressi visibili! Sul conto che si svuota per l'abbonamento inutilizzato.",
+                "Quel dolore passerà. O ti abituerai. È la stessa cosa dopo i 30.",
+                "Le analisi saranno perfette! Come la tua capacità di credere che 4 ore bastino.",
+                "8 ore di sonno? Un mito come Babbo Natale. Ma meno realistico.",
+                "Dr. Google ha diagnosticato 47 malattie rare. Spoiler: hai solo fame.",
+                "Benessere totale! Raggiunto tramite l'antica arte del negare l'evidenza.",
+                "Il caffè cura tutto. È scienza. (No, non lo è, ma funziona).",
+                "Verdure? Certo, le patatine fritte sono verdure tecnicamente.",
+                "Yoga per rilassarsi: o ti rilassi o ti strappi un muscolo. 50/50.",
+                "L'app fitness dice che hai raggiunto l'obiettivo! Contando il tragitto divano-frigo.",
+                "Sistema immunitario di ferro! Forgiato da anni di cibo da asporto.",
+                "Salute mentale: sottovalutata, necessaria, probabilmente compromessa.",
+                "Quella nuova dieta funzionerà! Come le altre 17. Quindi no."
+            ],
+            studio: [
+                "L'esame andrà benissimo! Se ricordi le risposte... dopo aver consegnato.",
+                "Studiare all'ultimo funziona sempre! Detto da chi vuole vederti fallire.",
+                "Il professore è comprensivo. Come un cactus è morbido.",
+                "La tesi si scrive da sola! Come le bugie che racconti a te stesso.",
+                "Quel gruppo di studio? Più produttivo di una riunione aziendale. Quindi inutile.",
+                "Le lezioni registrate sono il futuro! Le guarderai a 2x la sera prima.",
+                "Sì, passerai l'esame! Forse non con il voto sperato. Anzi, no.",
+                "La libreria universitaria: prezzi inversamente proporzionali all'utilità.",
+                "Il campus è meraviglioso! Se ami il caffè cattivo e l'ansia esistenziale.",
+                "Finire in tempo? Un'utopia come trovare i link delle slide funzionanti.",
+                "Il voto della laurea importa! Dicono quelli che se lo ricordano dopo 20 anni.",
+                "Erasmus: 10% studio, 90% 'esperienze di vita'. Eufemismo.",
+                "Lo stage formativo: lavoro gratis mascherato da 'opportunità'.",
+                "La sessione d'esami tempra il carattere. E distrugge il fegato.",
+                "Studiare fa bene. Ma procrastinare fa meglio, almeno temporaneamente."
+            ],
+            tech: [
+                "Quel backup? L'hai fatto prima del crash. Ah no, era un sogno.",
+                "Il bug si risolverà da solo! Come la fame si placa da sola. Quindi mai.",
+                "Stack Overflow ha la risposta! Posted nel 2009, deprecated dal 2012.",
+                "Il codice funziona? Non toccarlo. MAI. È magia nera.",
+                "Quel framework è il futuro! Sarà obsoleto tra 3 mesi.",
+                "La documentazione è chiara. Scherzo, è scritta per chi già sa usarlo.",
+                "Il deploy del venerdì è un'ottima idea! Come la roulette russa con 5 colpi.",
+                "Quel plugin risolverà tutto! E creerà 15 nuovi problemi.",
+                "Il client sa cosa vuole. Quindi cambierà idea 47 volte.",
+                "'Funziona sulla mia macchina' è la frase più pericolosa dell'informatica.",
+                "La riunione tecnica era necessaria. Come un buco nell'acqua.",
+                "IA risolverà tutto! Creando nuovi problemi così complessi che servirà altra IA.",
+                "Il WiFi è stabile. Fino al momento cruciale della presentazione.",
+                "Aggiornamento di sistema: perché il PC funzionava troppo bene.",
+                "JavaScript: il linguaggio perfetto per odiare te stesso professionalmente."
+            ]
+        };
+
+        // Variabili globali
+        let currentTopic = 'generale';
+        let currentAnswer = null;
+
+        // Elementi DOM
+        const answerContainer = document.getElementById('answer-container');
+        const answerText = document.getElementById('answer-text');
+        const currentTopicDisplay = document.getElementById('current-topic');
+        const topicButtons = document.querySelectorAll('.topic-btn');
+        const askBtn = document.getElementById('ask-btn');
+        const shareBtn = document.getElementById('share-btn');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // Selezione argomento
+        function selectTopic(topic) {
+            currentTopic = topic;
+            
+            topicButtons.forEach(function(btn) {
+                btn.classList.remove('active');
+                if (btn.dataset.topic === topic) {
+                    btn.classList.add('active');
+                }
+            });
+
+            const topicNames = {
+                generale: 'Generale',
+                lavoro: 'Lavoro',
+                amore: 'Amore',
+                famiglia: 'Famiglia',
+                amici: 'Amici',
+                soldi: 'Soldi',
+                salute: 'Salute',
+                studio: 'Studio',
+                tech: 'Tech'
+            };
+
+            currentTopicDisplay.innerHTML = 'Argomento: <strong>' + topicNames[topic] + '</strong>';
+        }
+
+        // Risposta casuale
+        function getRandomAnswer() {
+            const topicAnswers = answers[currentTopic];
+            return topicAnswers[Math.floor(Math.random() * topicAnswers.length)];
+        }
+
+        // Consulta oracolo
+        function askOracle() {
+            answerContainer.classList.add('shake');
+            answerText.classList.remove('show');
+            answerText.classList.add('placeholder');
+            
+            setTimeout(function() {
+                answerContainer.classList.remove('shake');
+                currentAnswer = getRandomAnswer();
+                answerText.textContent = currentAnswer;
+                answerText.classList.remove('placeholder');
+                answerText.classList.add('show');
+                shareBtn.disabled = false;
+            }, 600);
+        }
+
+        // Condivisione
+        async function shareScreenshot() {
+            try {
+                const appContainer = document.getElementById('app-container');
+                const canvas = await html2canvas(appContainer, {
+                    backgroundColor: '#0a0a0a',
+                    scale: 2,
+                    logging: false
+                });
+                
+                canvas.toBlob(async function(blob) {
+                    const file = new File([blob], 'oracolo-brutalmente-onesto.png', { type: 'image/png' });
+                    const shareData = {
+                        files: [file],
+                        title: '🎯 Oracolo Brutalmente Onesto',
+                        text: 'L\'oracolo ha parlato: "' + currentAnswer + '"'
+                    };
+                    
+                    if (navigator.canShare && navigator.canShare(shareData)) {
+                        await navigator.share(shareData);
+                    } else {
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = 'oracolo-brutalmente-onesto.png';
+                        link.click();
+                        URL.revokeObjectURL(url);
+                        alert('Screenshot salvato! 📸');
+                    }
+                }, 'image/png');
+            } catch (error) {
+                console.error('Errore:', error);
+                alert('Impossibile condividere.');
+            }
+        }
+
+        // Reset
+        function reset() {
+            answerText.textContent = 'Clicca qui per ricevere la brutale verità';
+            answerText.classList.remove('show');
+            answerText.classList.add('placeholder');
+            shareBtn.disabled = true;
+            currentAnswer = null;
+        }
+
+        // Event listeners
+        topicButtons.forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                selectTopic(btn.dataset.topic);
+            });
+        });
+
+        askBtn.addEventListener('click', askOracle);
+        answerContainer.addEventListener('click', askOracle);
+        shareBtn.addEventListener('click', shareScreenshot);
+        resetBtn.addEventListener('click', reset);
+
+        // Supporto tastiera
+        answerContainer.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                askOracle();
+            }
+        });
+    </script>
+</body>
+</html>
